@@ -9,9 +9,9 @@ struct LoginView: View {
     var body: some View {
         VStack(spacing: 16) {
             Text("Acebook")
-                .font(.largeTitle)
-                .bold()
-
+                .font(Theme.Fonts.title)
+                .foregroundStyle(Theme.Colors.textPrimary)
+            
             TextField("Email", text: $email)
                 .textInputAutocapitalization(.never)
                 .keyboardType(.emailAddress)
@@ -27,10 +27,10 @@ struct LoginView: View {
                 if isLoading {
                     ProgressView()
                 } else {
-        in").frame(maxWidth: .infinity)
+                    Text("Log in").frame(maxWidth: .infinity)
                 }
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.primary)
             .disabled(isLoading || email.isEmpty || password.isEmpty)
 
             Text(message)
