@@ -1,0 +1,58 @@
+import SwiftUI
+
+struct LoginView: View {
+    @State private var email = ""
+    @State private var password = ""
+    @State private var message = ""
+    @State private var isLoading = false
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("Acebook")
+                .font(.largeTitle)
+                .bold()
+
+            TextField("Email", text: $email)
+                .textInputAutocapitalization(.never)
+                .keyboardType(.emailAddress)
+                .autocorrectionDisabled()
+                .textFieldStyle(.roundedBorder)
+
+            SecureField("Password", text: $password)
+                .textFieldStyle(.roundedBorder)
+
+            Button {
+                Task { await logIn() }
+            } label: {
+                if isLoading {
+                    ProgressView()
+                } else {
+        in").frame(maxWidth: .infinity)
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(isLoading || email.isEmpty || password.isEmpty)
+
+            Text(message)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding()
+    }
+
+    private func logIn() async {
+        isLoading = true
+        message = ""
+        do {
+            let result = try await login(email: email, password: password)
+            message = "Logged in as \(result.username)"
+        } catch {
+            message = error.localizedDescription
+        }
+        isLoading = false
+    }
+}
+
+#Preview {
+    LoginView()
+}
