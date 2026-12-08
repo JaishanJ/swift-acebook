@@ -1,18 +1,7 @@
-//
-//  FeedView.swift
-//  acebook
-//
-//  Created by Jaishan Jethwa on 08/12/2026.
-//
-
+// Features/Feed/FeedView.swift (temporary)
 import SwiftUI
 
 struct FeedView: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
-
-#Preview {
-    FeedView()
+    init(api: APIClient, session: SessionStore) {}
+    var body: some View { Text("Feed coming soon") }
 }

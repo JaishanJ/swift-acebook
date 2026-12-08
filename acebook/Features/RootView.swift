@@ -1,18 +1,15 @@
-//
-//  RootView.swift
-//  acebook
-//
-//  Created by Jaishan Jethwa on 08/12/2026.
-//
-
 import SwiftUI
 
+// Login screen or the app, depending on whether we have a token.
 struct RootView: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+    let api: APIClient
+    @EnvironmentObject private var session: SessionStore
 
-#Preview {
-    RootView()
+    var body: some View {
+        if session.isLoggedIn {
+            MainView(api: api)
+        } else {
+            LoginView()
+        }
+    }
 }

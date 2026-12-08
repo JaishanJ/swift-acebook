@@ -1,18 +1,26 @@
-//
-//  AvatarView.swift
-//  acebook
-//
-//  Created by Jaishan Jethwa on 08/12/2026.
-//
-
 import SwiftUI
 
+// Shows the uploaded picture, else the emoji chosen at signup, else a placeholder.
 struct AvatarView: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+    let avatar: String?
+    let avatarUrl: String?
+    var size: CGFloat = 44
 
-#Preview {
-    AvatarView()
+    var body: some View {
+        Group {
+            if let url = APIClient.imageURL(avatarUrl) {
+                AsyncImage(url: url) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Color.clear
+                }
+            } else {
+                Text(avatar ?? "👤").font(.system(size: size * 0.55))
+            }
+        }
+        .frame(width: size, height: size)
+        .background(Theme.Colors.border.opacity(0.5))
+        .clipShape(Circle())
+        .accessibilityHidden(true)
+    }
 }

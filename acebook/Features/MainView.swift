@@ -1,18 +1,13 @@
-//
-//  MainView.swift
-//  acebook
-//
-//  Created by Jaishan Jethwa on 08/12/2026.
-//
-
 import SwiftUI
 
+// The logged-in app. For now just the feed; a tab bar comes when Profile is ready.
 struct MainView: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+    let api: APIClient
+    @EnvironmentObject private var session: SessionStore
 
-#Preview {
-    MainView()
+    var body: some View {
+        NavigationStack {
+            FeedView(api: api, session: session)
+        }
+    }
 }
