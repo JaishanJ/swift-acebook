@@ -7,37 +7,67 @@ struct LoginView: View {
     @State private var isLoading = false
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text("Acebook")
-                .font(Theme.Fonts.title)
-                .foregroundStyle(Theme.Colors.textPrimary)
-            
-            TextField("Email", text: $email)
-                .textInputAutocapitalization(.never)
-                .keyboardType(.emailAddress)
-                .autocorrectionDisabled()
-                .textFieldStyle(.roundedBorder)
-
-            SecureField("Password", text: $password)
-                .textFieldStyle(.roundedBorder)
-
-            Button {
-                Task { await logIn() }
-            } label: {
-                if isLoading {
-                    ProgressView()
-                } else {
-                    Text("Log in").frame(maxWidth: .infinity)
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                Color.acebookPurple
+                    .frame(height: 325)
+                    .ignoresSafeArea(edges: .top)
+                VStack {
+                    AcebookLogo()
+                        .foregroundStyle(.white)
+                    
+                    Text("Less Noise.\nMore your people.")
+                        .font(.system(size: 40, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 26)
+                        .padding(.top)
                 }
+                
+                VStack(spacing: 16) {
+                    Text("Welcome back.")
+                        .font(.system(size: 30, weight: .bold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    
+                    Squircle(
+                        borderColor: .gray.opacity(0.3),
+                        borderWidth: 1
+                    ) {
+                        TextField("Email", text: $email)
+                            .textInputAutocapitalization(.never)
+                            .keyboardType(.emailAddress)
+                            .autocorrectionDisabled()
+                            .padding()
+                        
+                        SecureField("Password", text: $password)
+                            .padding()
+                            .background(Color.white)
+                    }
+                    
+                    Button {
+                        Task { await logIn() }
+                    } label: {
+                        Squircle(
+                            backgroundColor: .acebookPurple
+                        ) {
+                            Text("Log in")
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isLoading || email.isEmpty || password.isEmpty)
+                    
+                    Text(message)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, 26)
+                .padding(.top, 300)
             }
-            .buttonStyle(.primary)
-            .disabled(isLoading || email.isEmpty || password.isEmpty)
-
-            Text(message)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
         }
-        .padding()
     }
 
     private func logIn() async {
