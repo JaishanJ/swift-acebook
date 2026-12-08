@@ -11,7 +11,7 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "DesginSystem", "target-membership": [ "acebook" ] },
+    { "kind": "folder", "path": "DesignSystem", "target-membership": [ "acebook" ] },
     {
       "kind": "folder",
       "path": "acebook",
@@ -26,13 +26,17 @@
           ],
         },
       ],
-    }, {
+    },
+    { "kind": "folder", "path": "Session", "target-membership": [ "acebook" ] },
+    {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/acebook.app", "id": "2A82248F30C6C68300A7CBE5", "type": "wrapper.application", "index": false },
       ],
     },
+    { "kind": "folder", "path": "Networking", "target-membership": [ "acebook" ] },
+    { "kind": "folder", "path": "Features", "target-membership": [ "acebook" ] },
   ],
   "targets": [
     {

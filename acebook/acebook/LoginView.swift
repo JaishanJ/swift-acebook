@@ -5,6 +5,7 @@ struct LoginView: View {
     @State private var password = ""
     @State private var message = ""
     @State private var isLoading = false
+    @EnvironmentObject private var session: SessionStore
 
     var body: some View {
         VStack(spacing: 16) {
@@ -45,7 +46,7 @@ struct LoginView: View {
         message = ""
         do {
             let result = try await login(email: email, password: password)
-            message = "Logged in as \(result.username)"
+            session.logIn(token: result.token, username: result.username)
         } catch {
             message = error.localizedDescription
         }
@@ -54,5 +55,5 @@ struct LoginView: View {
 }
 
 #Preview {
-    LoginView()
+    LoginView().environmentObject(SessionStore())
 }
