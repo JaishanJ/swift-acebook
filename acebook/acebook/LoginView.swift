@@ -21,52 +21,99 @@ struct LoginView: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 26)
-                        .padding(.top)
-                }
-                
-                VStack(spacing: 16) {
+                        .padding(.top, 20)
+                    
                     Text("Welcome back.")
                         .font(.system(size: 30, weight: .bold))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    
-                    Squircle(
-                        borderColor: .gray.opacity(0.3),
-                        borderWidth: 1
-                    ) {
-                        TextField("Email", text: $email)
-                            .textInputAutocapitalization(.never)
-                            .keyboardType(.emailAddress)
-                            .autocorrectionDisabled()
-                            .padding()
+                        .padding(.horizontal, 26)
+                        .padding(.top, 55)
+                       
+                    Text("Your corner of the internet is waiting.")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 26)
+                        .foregroundStyle(.gray)
                         
-                        SecureField("Password", text: $password)
-                            .padding()
-                            .background(Color.white)
+                }
+                
+                VStack(spacing: 20) {
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Email")
+                            .font(.system(size: 16, weight: .semibold))
+
+                        Squircle(
+                            borderColor: .gray.opacity(0.3),
+                            borderWidth: 1
+                        ) {
+                            TextField("", text: $email)
+                                .textInputAutocapitalization(.never)
+                                .keyboardType(.emailAddress)
+                                .autocorrectionDisabled()
+                                .padding()
+                        }
                     }
-                    
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Password")
+                            .font(.system(size: 16, weight: .semibold))
+
+                        Squircle(
+                            borderColor: .gray.opacity(0.3),
+                            borderWidth: 1
+                        ) {
+                            SecureField("", text: $password)
+                                .padding()
+                        }
+                    }
+
                     Button {
                         Task { await logIn() }
                     } label: {
                         Squircle(
                             backgroundColor: .acebookPurple
                         ) {
-                            Text("Log in")
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding()
+                            HStack {
+                                Spacer()
+
+                                Text("Log in")
+                                    .fontWeight(.semibold)
+
+                                Spacer()
+
+                                Image(systemName: "arrow.right")
+                            }
+                            .foregroundStyle(.white)
+                            .padding()
                         }
                     }
                     .buttonStyle(.plain)
                     .disabled(isLoading || email.isEmpty || password.isEmpty)
-                    
+
                     Text(message)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 26)
-                .padding(.top, 300)
+                .padding(.top, 370)
+                
+                // Click sign up to navigate to sign up page functionality goes here
+                NavigationLink {
+                    SignUpView()
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("New around here?")
+                            .foregroundStyle(.gray)
+
+                        Text("Sign Up")
+                            .foregroundStyle(Color.acebookPurple)
+                            .fontWeight(.semibold)
+                    }
+                    .font(.system(size: 15))
+                }
+                .padding(.top, 740)
             }
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 
