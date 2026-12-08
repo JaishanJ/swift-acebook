@@ -11,7 +11,7 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "DesginSystem", "target-membership": [ "acebook" ] },
+    { "kind": "folder", "path": "DesignSystem", "target-membership": [ "acebook" ] },
     {
       "kind": "folder",
       "path": "acebook",
