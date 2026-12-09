@@ -42,6 +42,11 @@ struct SignUpView: View {
                 form
                 footer
             }
+            .background(Color.white)
+        }
+        .background {
+            Color.acebookPurple
+                .ignoresSafeArea(edges: .top)
         }
         .scrollDismissesKeyboard(.interactively)
         .toolbar(.hidden, for: .navigationBar)
@@ -50,6 +55,7 @@ struct SignUpView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
             AcebookLogo()
+
             Text("Your people.\nYour kind of place.")
                 .font(.system(size: 37, weight: .bold))
                 .padding(.horizontal, 26)
@@ -57,8 +63,7 @@ struct SignUpView: View {
         .foregroundStyle(.white)
         .padding(.bottom, 28)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The purple also fills the area behind the status bar.
-        .background(Color.acebookPurple.ignoresSafeArea(edges: .top))
+        .background(Color.acebookPurple)
     }
 
     private var form: some View {

@@ -9,44 +9,70 @@ struct FeedView: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: Theme.Spacing.m) {
-                ComposerView { text in
-                    try await viewModel.createPost(content: text)
-                }
+        VStack(spacing: 0) {
 
-                if let message = viewModel.errorMessage {
-                    Text(message)
-                        .font(Theme.Fonts.caption)
-                        .foregroundStyle(.red)
-                }
+            // Header
+            HStack {
+                AcebookLogo()
+                    .foregroundStyle(.black)
 
-                ForEach(viewModel.posts) { post in
-                    PostCardView(post: post) { reaction in
-                        Task { await viewModel.react(reaction, to: post.id) }
+                Spacer()
+
+                Button("Log out") {
+                    session.logOut()
+                }
+                .buttonStyle(.glassProminent)
+                .tint(Color.acebookPurple)
+                .padding(.horizontal, 26)
+            }
+            .frame(height: 80, alignment: .top)
+            .frame(maxWidth: .infinity)
+            .background(Theme.Colors.background)
+
+            // Feed content
+            ScrollView {
+                LazyVStack(spacing: Theme.Spacing.m) {
+                    ComposerView { text in
+                        try await viewModel.createPost(content: text)
+                    }
+
+                    if let message = viewModel.errorMessage {
+                        Text(message)
+                            .font(Theme.Fonts.caption)
+                            .foregroundStyle(.red)
+                    }
+
+                    ForEach(viewModel.posts) { post in
+                        PostCardView(post: post) { reaction in
+                            Task {
+                                await viewModel.react(reaction, to: post.id)
+                            }
+                        }
+                    }
+
+                    if viewModel.posts.isEmpty && viewModel.hasLoaded {
+                        Text("No posts yet. Be the first to post!")
+                            .font(Theme.Fonts.body)
+                            .foregroundStyle(Theme.Colors.textSecondary)
+                            .padding(.top, Theme.Spacing.l)
                     }
                 }
-
-                if viewModel.posts.isEmpty && viewModel.hasLoaded
-                    {
-                    Text("No posts yet. Be the first to post!")
-                        .font(Theme.Fonts.body)
-                        .foregroundStyle(Theme.Colors.textSecondary)
-                        .padding(.top, Theme.Spacing.l)
-                }
+                .padding(Theme.Spacing.m)
+                .frame(maxWidth: .infinity)
             }
-            .padding(Theme.Spacing.m)
+            .frame(maxHeight: .infinity)
+            .refreshable {
+                await viewModel.load()
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.Colors.background.ignoresSafeArea())
-        .navigationTitle("Acebook")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Log out") { session.logOut() }
-            }
+        .toolbar(.hidden, for: .navigationBar)
+        .task {
+            await viewModel.load()
         }
-        .refreshable { await viewModel.load() }
-        .task { await viewModel.load() }
     }
+
 }
 
 private struct FeedPreview: View {

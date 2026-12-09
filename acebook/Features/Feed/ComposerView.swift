@@ -32,10 +32,22 @@ struct ComposerView: View {
                 Button {
                     Task { await submit() }
                 } label: {
-                    if isPosting { ProgressView() } else { Text("Post") }
+                    HStack(spacing: 8) {
+                        if isPosting {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Text("Post")
+                        }
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 32)
                 }
-                .buttonStyle(.primary)
+                .buttonStyle(.glassProminent)
+                .tint(Color.acebookPurple)
                 .disabled(!canPost)
+                .opacity(canPost ? 1 : 0.45)
             }
         }
         .card()
