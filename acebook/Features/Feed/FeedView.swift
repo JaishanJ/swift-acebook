@@ -48,3 +48,25 @@ struct FeedView: View {
         .task { await viewModel.load() }
     }
 }
+
+private struct FeedPreview: View {
+    @StateObject private var session = SessionStore()
+
+    var body: some View {
+        NavigationStack {
+            if session.isLoggedIn {
+                FeedView(
+                    api: APIClient(session: session),
+                    session: session
+                )
+            } else {
+                LoginView()
+            }
+        }
+        .environmentObject(session)
+    }
+}
+
+#Preview {
+    FeedPreview()
+}

@@ -13,6 +13,9 @@ final class SessionStore: ObservableObject {
     init() {
         token = Keychain.read("token")
         username = UserDefaults.standard.string(forKey: "username")
+
+        print("Session token exists:", token != nil)
+        print("Session username:", username ?? "nil")
     }
 
     func logIn(token: String, username: String) {
