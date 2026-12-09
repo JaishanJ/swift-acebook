@@ -1,19 +1,20 @@
-//
-//  acebookApp.swift
-//  acebook
-//
-//  Created by Jaishan Jethwa on 07/12/2026.
-//
-
 import SwiftUI
 
 @main
 struct acebookApp: App {
+    @StateObject private var session: SessionStore
+    private let api: APIClient
+
+    init() {
+        let session = SessionStore()
+        _session = StateObject(wrappedValue: session)
+        api = APIClient(session: session)
+    }
+
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                LoginView()
-            }
+            RootView(api: api)
+                .environmentObject(session)
         }
     }
 }
