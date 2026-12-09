@@ -9,7 +9,9 @@ struct RootView: View {
         if session.isLoggedIn {
             MainView(api: api)
         } else {
-            LoginView()
+            NavigationStack {
+                LoginView()
+            }
         }
     }
 }
