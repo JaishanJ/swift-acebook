@@ -5,14 +5,13 @@ struct AcebookLogo: View {
         VStack {
             HStack {
                 Text("acebook")
-                    .font(.system(size: 32, weight: .bold, design: .default))
+                    .font(.system(size: 35, weight: .bold, design: .default))
                 
                 Spacer()
+                
             }
-            
-            Spacer()
+            .padding(.leading, 26)
+            .padding(.top, 26)
         }
-        .padding(.leading, 26)
-        .padding(.top, 26)
     }
 }
