@@ -81,9 +81,8 @@ private struct FeedPreview: View {
     var body: some View {
         NavigationStack {
             if session.isLoggedIn {
-                FeedView(
+                MainView(
                     api: APIClient(session: session),
-                    session: session
                 )
             } else {
                 LoginView()
