@@ -63,14 +63,20 @@ final class APIClient {
         }
 
         let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse {
+            print("API request:", request.url?.absoluteString ?? "unknown")
+            print("API status code:", http.statusCode)
+        }
         guard let http = response as? HTTPURLResponse else {
             throw APIError(errorDescription: "No response from the server")
         }
 
         if http.statusCode == 401 {
+            print("API request rejected: 401 unauthorised")
             session.logOut()
             throw APIError(errorDescription: "Your session has expired. Please log in again.")
         }
+        
         guard (200..<300).contains(http.statusCode) else {
             let message = try? decoder.decode(MessageEnvelope.self, from: data)
             throw APIError(

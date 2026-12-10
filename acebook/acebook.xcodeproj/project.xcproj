@@ -37,6 +37,7 @@
     },
     { "kind": "folder", "path": "Networking", "target-membership": [ "acebook" ] },
     { "kind": "folder", "path": "Features", "target-membership": [ "acebook" ] },
+    { "kind": "folder", "path": "Models", "target-membership": [ "acebook" ] },
   ],
   "targets": [
     {

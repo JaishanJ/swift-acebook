@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 // The logged-in app. For now just the feed; a tab bar comes when Profile is ready.
 struct MainView: View {
