@@ -11,7 +11,7 @@ struct Squircle<Content: View>: View {
 
     init(
         cornerRadius: CGFloat = 16,
-        backgroundColor: Color = .white,
+        backgroundColor: Color = Theme.Colors.card,
         borderColor: Color = .clear,
         borderWidth: CGFloat = 0,
         @ViewBuilder content: () -> Content
