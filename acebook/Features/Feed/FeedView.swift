@@ -3,6 +3,7 @@ import SwiftUI
 struct FeedView: View {
     @EnvironmentObject private var session: SessionStore
     @StateObject private var viewModel: FeedViewModel
+    @Environment(\.colorScheme) private var colorScheme
 
     init(api: APIClient, session: SessionStore) {
         _viewModel = StateObject(wrappedValue: FeedViewModel(api: api, session: session))
@@ -14,7 +15,7 @@ struct FeedView: View {
             // Header
             HStack {
                 AcebookLogo()
-                    .foregroundStyle(.black)
+                    .foregroundStyle(colorScheme == .dark ? .white: .black)
 
                 Spacer()
 

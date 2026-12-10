@@ -36,34 +36,42 @@ struct SignUpView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                header
-                form
-                footer
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                Color("BrandBackground")
+                    .ignoresSafeArea()
+
+                ScrollView {
+                    VStack(spacing: 0) {
+                        header
+                        form
+                        footer
+                    }
+                }
+                .scrollDismissesKeyboard(.interactively)
             }
-            .background(Color.white)
         }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+    
+    private var header: some View {
+        VStack {
+            AcebookLogo()
+                .foregroundStyle(.white)
+
+            Text("Your people.\nYour kind of place.")
+                .font(.system(size: 37, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 26)
+                .padding(.top, 5)
+        }
+        .padding(.bottom, 28)
+        .frame(maxWidth: .infinity)
         .background {
             Color.acebookPurple
                 .ignoresSafeArea(edges: .top)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .toolbar(.hidden, for: .navigationBar)
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            AcebookLogo()
-
-            Text("Your people.\nYour kind of place.")
-                .font(.system(size: 37, weight: .bold))
-                .padding(.horizontal, 26)
-        }
-        .foregroundStyle(.white)
-        .padding(.bottom, 28)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.acebookPurple)
     }
 
     private var form: some View {
@@ -93,27 +101,30 @@ struct SignUpView: View {
             Button {
                 Task { await submit() }
             } label: {
-                Squircle(backgroundColor: .acebookPurple) {
-                    HStack {
-                        Spacer()
-                        if isLoading {
-                            ProgressView().tint(.white)
-                        } else {
-                            Text("Sign up").fontWeight(.semibold)
-                        }
-                        Spacer()
-                        Image(systemName: "arrow.right")
+                HStack {
+                    Spacer()
+
+                    if isLoading {
+                        ProgressView()
+                            .tint(.white)
+                    } else {
+                        Text("Create account")
+                            .fontWeight(.semibold)
                     }
-                    .foregroundStyle(.white)
-                    .padding()
+
+                    Spacer()
+
+                    Image(systemName: "arrow.right")
                 }
+                .foregroundStyle(.white)
+                .padding()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.glassProminent)
+            .tint(Color.acebookPurple)
             .disabled(!canSubmit)
-            .opacity(canSubmit ? 1 : 0.5)
-        }
-        .padding(.horizontal, 26)
-    }
+            }
+            .padding(.horizontal, 26)
+            }
 
     private var avatarPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
