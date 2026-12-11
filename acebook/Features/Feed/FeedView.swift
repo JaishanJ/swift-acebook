@@ -3,6 +3,7 @@ import SwiftUI
 struct FeedView: View {
     @EnvironmentObject private var session: SessionStore
     @StateObject private var viewModel: FeedViewModel
+    @Environment(\.colorScheme) private var colorScheme
     @State private var openedPostID: String?
 
     init(api: APIClient, session: SessionStore) {
@@ -15,7 +16,7 @@ struct FeedView: View {
             // Header
             HStack {
                 AcebookLogo()
-                    .foregroundStyle(.black)
+                    .foregroundStyle(colorScheme == .dark ? .white: .black)
 
                 Spacer()
 
@@ -87,9 +88,8 @@ private struct FeedPreview: View {
     var body: some View {
         NavigationStack {
             if session.isLoggedIn {
-                FeedView(
+                MainView(
                     api: APIClient(session: session),
-                    session: session
                 )
             } else {
                 LoginView()

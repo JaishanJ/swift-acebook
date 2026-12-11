@@ -1,14 +1,29 @@
 import SwiftUI
-import Combine
 
-// The logged-in app. For now just the feed; a tab bar comes when Profile is ready.
 struct MainView: View {
+    
     let api: APIClient
+    
     @EnvironmentObject private var session: SessionStore
-
+    
+    @State private var selectedTab = 0
+    
+    
     var body: some View {
-        NavigationStack {
+        TabView(selection: $selectedTab) {
+
             FeedView(api: api, session: session)
+                .tabItem {
+                    Label("Home", systemImage: "house.fill")
+                }
+                .tag(0)
+
+            ProfileView()
+                .tabItem {
+                    Label("Profile", systemImage: "person.crop.circle")
+                }
+                .tag(1)
         }
+        .tint(Color.acebookPurple)
     }
 }

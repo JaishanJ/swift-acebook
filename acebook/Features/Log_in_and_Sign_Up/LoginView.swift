@@ -7,6 +7,7 @@ struct LoginView: View {
     @State private var message = ""
     @State private var isLoading = false
     @EnvironmentObject private var session: SessionStore
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         GeometryReader { geometry in
@@ -45,6 +46,7 @@ struct LoginView: View {
                             .font(.system(size: 16, weight: .semibold))
 
                         Squircle(
+                            backgroundColor: Theme.Colors.background,
                             borderColor: .gray.opacity(0.3),
                             borderWidth: 1
                         ) {
@@ -52,6 +54,7 @@ struct LoginView: View {
                                 .textInputAutocapitalization(.never)
                                 .keyboardType(.emailAddress)
                                 .autocorrectionDisabled()
+                                .foregroundStyle(colorScheme == .dark ? .white : .black)
                                 .padding()
                         }
                     }
@@ -61,10 +64,12 @@ struct LoginView: View {
                             .font(.system(size: 16, weight: .semibold))
 
                         Squircle(
+                            backgroundColor: Theme.Colors.background,
                             borderColor: .gray.opacity(0.3),
                             borderWidth: 1
                         ) {
                             SecureField("", text: $password)
+                                .foregroundStyle(colorScheme == .dark ? .white : .black)
                                 .padding()
                         }
                     }
@@ -72,24 +77,21 @@ struct LoginView: View {
                     Button {
                         Task { await logIn() }
                     } label: {
-                        Squircle(
-                            backgroundColor: .acebookPurple
-                        ) {
-                            HStack {
-                                Spacer()
+                        HStack {
+                            Spacer()
 
-                                Text("Log in")
-                                    .fontWeight(.semibold)
+                            Text("Log in")
+                                .fontWeight(.semibold)
 
-                                Spacer()
+                            Spacer()
 
-                                Image(systemName: "arrow.right")
-                            }
-                            .foregroundStyle(.white)
-                            .padding()
+                            Image(systemName: "arrow.right")
                         }
+                        .foregroundStyle(.white)
+                        .padding()
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.glassProminent)
+                    .tint(Color.acebookPurple)
                     .disabled(isLoading || email.isEmpty || password.isEmpty)
 
                     Text(message)
@@ -100,34 +102,42 @@ struct LoginView: View {
                 .padding(.top, 370)
                 
                 // Click sign up to navigate to sign up page functionality goes here
-                NavigationLink {
-                    SignUpView()
-                } label: {
-                    HStack(spacing: 4) {
-                        Text("New around here?")
-                            .foregroundStyle(.gray)
+                VStack {
+                    Spacer()
 
-                        Text("Sign Up")
-                            .foregroundStyle(Color.acebookPurple)
-                            .fontWeight(.semibold)
+                    NavigationLink {
+                        SignUpView()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("New around here?")
+                                .foregroundStyle(.gray)
+
+                            Text("Sign Up")
+                                .foregroundStyle(Color.acebookPurple)
+                                .fontWeight(.semibold)
+                        }
+                        .font(.system(size: 15))
                     }
-                    .font(.system(size: 15))
+                    .padding(.bottom, 20)
                 }
-                .padding(.top, 740)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .background(Theme.Colors.background.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
     private func logIn() async {
-        isLoading = true
-        message = ""
-        do {
-            let result = try await login(email: email, password: password)
-            session.logIn(token: result.token, username: result.username)
-        } catch {
-            message = error.localizedDescription
-        }
+            isLoading = true
+            message = ""
+
+            do {
+                let result = try await login(email: email, password: password)
+                session.logIn(token: result.token, username: result.username)
+            } catch {
+                message = error.localizedDescription
+            }
+
         isLoading = false
     }
 }
