@@ -5,8 +5,11 @@ struct FeedView: View {
     @StateObject private var viewModel: FeedViewModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var openedPostID: String?
+    @State private var openedTag: TagRoute?
+    private let api: APIClient
 
     init(api: APIClient, session: SessionStore) {
+        self.api = api
         _viewModel = StateObject(wrappedValue: FeedViewModel(api: api, session: session))
     }
 
@@ -50,7 +53,8 @@ struct FeedView: View {
                             onReact: { reaction in
                                 Task { await viewModel.react(reaction, to: post.id) }
                             },
-                            onComments: { openedPostID = post.id }
+                            onComments: { openedPostID = post.id },
+                            onTag: { openedTag = TagRoute(name: $0) }
                         )
                     }
 
@@ -74,6 +78,9 @@ struct FeedView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(item: $openedPostID) { postID in
             PostDetailView(postID: postID, viewModel: viewModel)
+        }
+        .navigationDestination(item: $openedTag) { route in
+            TagFeedView(tag: route.name, api: api, session: session)
         }
         .task {
             await viewModel.load()

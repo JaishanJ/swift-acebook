@@ -4,6 +4,8 @@ struct PostCardView: View {
     let post: Post
     let onReact: (Reaction) -> Void
     var onComments: (() -> Void)? = nil
+    // Called with the tag's name when a #hashtag is tapped.
+    var onTag: ((String) -> Void)? = nil
 
     var body: some View {
         Squircle(
@@ -32,9 +34,18 @@ struct PostCardView: View {
                 }
 
                 if let content = post.content, !content.isEmpty {
-                    Text(content)
+                    Text(Hashtags.attributed(
+                        content, color: Theme.Colors.accent, linked: onTag != nil))
                         .font(Theme.Fonts.body)
                         .foregroundStyle(Theme.Colors.textPrimary)
+                        .tint(Theme.Colors.accent)
+                        .environment(\.openURL, OpenURLAction { url in
+                            guard let tag = Hashtags.tag(from: url), let onTag else {
+                                return .discarded
+                            }
+                            onTag(tag)
+                            return .handled
+                        })
                 }
                 
                 if let url = APIClient.imageURL(post.imageUrl) {
