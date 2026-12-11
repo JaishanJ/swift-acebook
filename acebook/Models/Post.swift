@@ -66,7 +66,7 @@ struct Post: Decodable, Identifiable {
     let author: Author?
     let imageUrl: String?
     let tags: [String]?
-    let comments: [Comment]?
+    var comments: [Comment]?
     let poll: Poll?
     let resharedPostId: String?
     let resharedPost: EmbeddedPost?

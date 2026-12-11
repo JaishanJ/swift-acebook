@@ -4,6 +4,7 @@ struct FeedView: View {
     @EnvironmentObject private var session: SessionStore
     @StateObject private var viewModel: FeedViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @State private var openedPostID: String?
 
     init(api: APIClient, session: SessionStore) {
         _viewModel = StateObject(wrappedValue: FeedViewModel(api: api, session: session))
@@ -44,11 +45,13 @@ struct FeedView: View {
                     }
 
                     ForEach(viewModel.posts) { post in
-                        PostCardView(post: post) { reaction in
-                            Task {
-                                await viewModel.react(reaction, to: post.id)
-                            }
-                        }
+                        PostCardView(
+                            post: post,
+                            onReact: { reaction in
+                                Task { await viewModel.react(reaction, to: post.id) }
+                            },
+                            onComments: { openedPostID = post.id }
+                        )
                     }
 
                     if viewModel.posts.isEmpty && viewModel.hasLoaded {
@@ -69,6 +72,9 @@ struct FeedView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.Colors.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(item: $openedPostID) { postID in
+            PostDetailView(postID: postID, viewModel: viewModel)
+        }
         .task {
             await viewModel.load()
         }
