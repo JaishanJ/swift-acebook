@@ -34,10 +34,13 @@ final class FeedViewModel: ObservableObject {
 
     private let api: APIClient
     private let session: SessionStore
+    // When set, only posts with this hashtag are loaded.
+    private let tag: String?
 
-    init(api: APIClient, session: SessionStore) {
+    init(api: APIClient, session: SessionStore, tag: String? = nil) {
         self.api = api
         self.session = session
+        self.tag = tag
     }
 
     func load() async {
@@ -48,7 +51,9 @@ final class FeedViewModel: ObservableObject {
 
     private func fetchPosts() async {
         do {
-            let response = try await api.send("GET", "posts", as: FeedResponse.self)
+            let query = tag.map { [URLQueryItem(name: "tag", value: $0)] } ?? []
+            let response = try await api.send(
+                "GET", "posts", query: query, as: FeedResponse.self)
             posts = response.posts
             session.userId = response.userId
             errorMessage = nil
