@@ -19,11 +19,13 @@ struct MainView: View {
             }
             .tag(0)
 
-            ProfileView()
-                .tabItem {
-                    Label("Profile", systemImage: "person.crop.circle")
-                }
-                .tag(1)
+            NavigationStack {
+                ProfileView(api: api, session: session)
+            }
+            .tabItem {
+                Label("Profile", systemImage: "person.crop.circle")
+            }
+            .tag(1)
         }
         .tint(Color.acebookPurple)
     }

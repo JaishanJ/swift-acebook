@@ -21,18 +21,13 @@ struct CommentComposerView: View {
             }
 
             HStack(alignment: .bottom, spacing: Theme.Spacing.s) {
-                Squircle(
-                    cornerRadius: Theme.Radius.field,
-                    backgroundColor: Theme.Colors.background,
-                    borderColor: Theme.Colors.border,
-                    borderWidth: 1
-                ) {
-                    TextField("Add a comment", text: $text, axis: .vertical)
-                        .lineLimit(1...4)
-                        .font(Theme.Fonts.body)
-                        .foregroundStyle(Theme.Colors.textPrimary)
-                        .padding(Theme.Spacing.s)
-                }
+                TextField("Add a comment", text: $text, axis: .vertical)
+                    .lineLimit(1...4)
+                    .font(Theme.Fonts.body)
+                    .foregroundStyle(Theme.Colors.textPrimary)
+                    .padding(Theme.Spacing.m)
+                    .frame(maxWidth: .infinity)
+                    .glassEffect(.regular, in: Capsule())
 
                 Button {
                     Task { await send() }
