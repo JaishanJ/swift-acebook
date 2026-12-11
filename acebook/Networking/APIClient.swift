@@ -7,6 +7,12 @@ struct APIError: LocalizedError {
 private struct TokenEnvelope: Decodable { let token: String? }
 private struct MessageEnvelope: Decodable { let message: String? }
 
+private extension Data {
+    mutating func append(_ string: String) {
+        append(Data(string.utf8))
+    }
+}
+
 // One place that talks to the backend: adds the token to every request,
 // saves the fresh token from every response, and turns errors into messages.
 @MainActor
@@ -40,6 +46,7 @@ final class APIClient {
         return URL(string: path, relativeTo: baseURL)?.absoluteURL
     }
 
+    // A normal request with an optional JSON body.
     func send<T: Decodable>(
         _ method: String,
         _ path: String,
@@ -54,29 +61,65 @@ final class APIClient {
 
         var request = URLRequest(url: components.url!)
         request.httpMethod = method
-        if let token = session.token {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        }
         if let json {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: json)
         }
+        return try await execute(request, as: type)
+    }
+
+    // A form with text fields and an optional JPEG file (multipart/form-data).
+    // The server reads the file from a field named "image".
+    func upload<T: Decodable>(
+        _ method: String,
+        _ path: String,
+        fields: [String: String],
+        image: Data? = nil,
+        as type: T.Type
+    ) async throws -> T {
+        var request = URLRequest(url: Self.baseURL.appendingPathComponent(path))
+        request.httpMethod = method
+
+        let boundary = "Boundary-\(UUID().uuidString)"
+        request.setValue(
+            "multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+
+        var body = Data()
+        for (name, value) in fields {
+            body.append("--\(boundary)\r\n")
+            body.append("Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n")
+            body.append("\(value)\r\n")
+        }
+        if let image {
+            body.append("--\(boundary)\r\n")
+            body.append("Content-Disposition: form-data; name=\"image\"; filename=\"photo.jpg\"\r\n")
+            body.append("Content-Type: image/jpeg\r\n\r\n")
+            body.append(image)
+            body.append("\r\n")
+        }
+        body.append("--\(boundary)--\r\n")
+        request.httpBody = body
+
+        return try await execute(request, as: type)
+    }
+
+    // Adds the token, sends the request, saves the refreshed token, reports errors.
+    private func execute<T: Decodable>(_ original: URLRequest, as type: T.Type) async throws -> T {
+        var request = original
+        if let token = session.token {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
 
         let (data, response) = try await URLSession.shared.data(for: request)
-        if let http = response as? HTTPURLResponse {
-            print("API request:", request.url?.absoluteString ?? "unknown")
-            print("API status code:", http.statusCode)
-        }
         guard let http = response as? HTTPURLResponse else {
             throw APIError(errorDescription: "No response from the server")
         }
+        print("API request:", request.url?.absoluteString ?? "unknown", http.statusCode)
 
         if http.statusCode == 401 {
-            print("API request rejected: 401 unauthorised")
             session.logOut()
             throw APIError(errorDescription: "Your session has expired. Please log in again.")
         }
-        
         guard (200..<300).contains(http.statusCode) else {
             let message = try? decoder.decode(MessageEnvelope.self, from: data)
             throw APIError(

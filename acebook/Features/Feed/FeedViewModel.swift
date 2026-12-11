@@ -63,8 +63,17 @@ final class FeedViewModel: ObservableObject {
         }
     }
 
-    func createPost(content: String) async throws {
-        _ = try await api.send("POST", "posts", json: ["content": content], as: EmptyResponse.self)
+    func createPost(content: String, imageData: Data? = nil) async throws {
+        if let imageData {
+            // A photo is sent as a form: text in "content", the file in "image".
+            _ = try await api.upload(
+                "POST", "posts",
+                fields: ["content": content], image: imageData,
+                as: EmptyResponse.self)
+        } else {
+            _ = try await api.send(
+                "POST", "posts", json: ["content": content], as: EmptyResponse.self)
+        }
         // The server's reply doesn't include everything a feed post has,
         // so reload to show the post exactly as it is stored.
         await load()

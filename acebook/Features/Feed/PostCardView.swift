@@ -36,6 +36,24 @@ struct PostCardView: View {
                         .font(Theme.Fonts.body)
                         .foregroundStyle(Theme.Colors.textPrimary)
                 }
+                
+                if let url = APIClient.imageURL(post.imageUrl) {
+                    AsyncImage(url: url) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image.resizable().scaledToFit()
+                        case .failure:
+                            Label("Photo couldn't be loaded", systemImage: "photo")
+                                .font(Theme.Fonts.caption)
+                                .foregroundStyle(Theme.Colors.textSecondary)
+                        default:
+                            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: 420)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.field))
+                    .accessibilityLabel("Photo attached to the post")
+                }
 
                 HStack(spacing: Theme.Spacing.s) {
                     reactionButton(
