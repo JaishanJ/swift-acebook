@@ -34,8 +34,8 @@ struct FeedView: View {
             // Feed content
             ScrollView {
                 LazyVStack(spacing: Theme.Spacing.m) {
-                    ComposerView { text in
-                        try await viewModel.createPost(content: text)
+                    ComposerView { text, imageData in
+                        try await viewModel.createPost(content: text, imageData: imageData)
                     }
 
                     if let message = viewModel.errorMessage {
