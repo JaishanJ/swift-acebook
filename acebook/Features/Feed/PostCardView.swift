@@ -3,6 +3,7 @@ import SwiftUI
 struct PostCardView: View {
     let post: Post
     let onReact: (Reaction) -> Void
+    var onComments: (() -> Void)? = nil
 
     var body: some View {
         Squircle(
@@ -49,25 +50,36 @@ struct PostCardView: View {
                         label: post.dislikedByMe ? "Remove dislike" : "Dislike"
                     ) { onReact(.dislike) }
                     
-                    // TODO: Add functionality to view comments.
-                    Button {
-                    } label: {
-                        Squircle(
-                            cornerRadius: 10,
-                            backgroundColor: Theme.Colors.background
-                        ) {
-                            Image(systemName: "text.bubble")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(Theme.Colors.textSecondary)
-                                .padding(.horizontal, 10)
-                                .frame(minHeight: 34)
-                        }
-                    }
+                    commentButton
                     
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Theme.Spacing.m)
+        }
+    }
+    
+    private var commentCount: Int { post.comments?.count ?? 0 }
+
+    private var commentLabel: some View {
+        Squircle(cornerRadius: 10, backgroundColor: Theme.Colors.background) {
+            Label("\(commentCount)", systemImage: "text.bubble")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Theme.Colors.textSecondary)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 34)
+        }
+        .accessibilityLabel(commentCount == 1 ? "1 comment" : "\(commentCount) comments")
+    }
+
+    // A button in the feed, plain display on the post screen itself.
+    @ViewBuilder
+    private var commentButton: some View {
+        if let onComments {
+            Button(action: onComments) { commentLabel }
+                .accessibilityHint("Opens the comments")
+        } else {
+            commentLabel
         }
     }
 

@@ -18,6 +18,10 @@ private struct ReactionResponse: Decodable {
     let dislikedByMe: Bool
 }
 
+private struct CommentResponse: Decodable {
+    let comment: Comment
+}
+
 private struct EmptyResponse: Decodable {}
 
 enum Reaction { case like, dislike }
@@ -85,5 +89,14 @@ final class FeedViewModel: ObservableObject {
             }
             errorMessage = error.localizedDescription
         }
+    }
+    
+    func addComment(_ content: String, to postID: String) async throws {
+        let response = try await api.send(
+            "POST", "posts/\(postID)/comments",
+            json: ["content": content], as: CommentResponse.self)
+        // Add it to the post we already have, so no reload is needed.
+        guard let index = posts.firstIndex(where: { $0.id == postID }) else { return }
+        posts[index].comments = (posts[index].comments ?? []) + [response.comment]
     }
 }
